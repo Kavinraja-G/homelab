@@ -21,26 +21,13 @@ spec:
     cleanupOnFail: true
     remediation:
       retries: 3
-  postRenderers:
-    - kustomize:
-        patches:
-          - target:
-              kind: Service
-              name: opengym
-            patch: |
-              apiVersion: v1
-              kind: Service
-              metadata:
-                name: opengym
-                annotations:
-                  io.cilium/lb-ipam-ips: 192.168.20.152
   values:
     persistence:
       data:
         storageClass: openebs-hostpath
         size: 2Gi
     service:
-      type: LoadBalancer
+      type: ClusterIP
     api:
       env:
         RP_ID: gym.imkavin.dev
