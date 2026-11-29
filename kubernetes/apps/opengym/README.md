@@ -11,8 +11,10 @@ to `http://192.168.20.152:80`; TLS terminates at Pangolin. Keep the hostname sta
 passkeys are bound to it.
 
 `FIRST_USER_ADMIN=1` makes the first registered profile an admin, and `ALLOW_GUEST=0`
-disables guest mode. Signup is open during bootstrap, so only expose the Pangolin route
-when you are ready to create the owner profile. Sign up as the owner promptly, then set
-`api.env.INVITE_ONLY` to `"1"` in `helmrelease.yaml` and let Flux reconcile to require
-invite codes for new profiles.
+disables guest mode. `PASSWORD_LOGIN=1` enables regular password sign-in alongside
+passkeys, so you can use a unique generated password saved in your password manager.
+Signup is open during bootstrap, so only expose the Pangolin route when you are ready to
+create the owner profile. Sign up as the owner promptly, then set `api.env.INVITE_ONLY`
+to `"1"` in `helmrelease.yaml` and let Flux reconcile to require invite codes for new
+profiles.
 

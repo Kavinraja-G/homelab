@@ -47,4 +47,5 @@ spec:
         ORIGIN: https://gym.imkavin.dev
         FIRST_USER_ADMIN: "1"
         ALLOW_GUEST: "0"
+        PASSWORD_LOGIN: "1"
         INVITE_ONLY: "" # Set to "1" after the first account is registered.
