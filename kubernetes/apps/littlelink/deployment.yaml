@@ -30,7 +30,7 @@ spec:
             - name: FAVICON_URL
               value: https://avatars.githubusercontent.com/u/62742678?v=4
             - name: FOOTER
-              value: Kavin © 2025
+              value: Kavin © 2026
             - name: GITHUB
               value: https://github.com/Kavinraja-G
             - name: CREDLY
