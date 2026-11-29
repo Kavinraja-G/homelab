@@ -7,6 +7,19 @@
     "github>kavinraja-g/homelab//.github/renovate/semanticCommits",
     "github>kavinraja-g/homelab//.github/renovate/groups"
   ],
+  "packageRules": [
+    {
+      "description": "Automerge Kubernetes patch updates",
+      "matchFileNames": [
+        "kubernetes/**"
+      ],
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "automerge": true,
+      "automergeType": "pr"
+    }
+  ],
   "flux": {
     "managerFilePatterns": [
       "/^kubernetes/.+\\.ya?ml$/"
