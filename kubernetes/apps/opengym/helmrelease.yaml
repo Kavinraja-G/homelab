@@ -1,0 +1,50 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: opengym
+  namespace: opengym
+spec:
+  releaseName: opengym
+  interval: 1h
+  chart:
+    spec:
+      chart: ./helm
+      version: "0.2.4"
+      sourceRef:
+        kind: GitRepository
+        name: opengym
+        namespace: opengym
+  install:
+    remediation:
+      retries: -1
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Service
+              name: opengym
+            patch: |
+              apiVersion: v1
+              kind: Service
+              metadata:
+                name: opengym
+                annotations:
+                  io.cilium/lb-ipam-ips: 192.168.20.152
+  values:
+    persistence:
+      data:
+        storageClass: openebs-hostpath
+        size: 2Gi
+    service:
+      type: LoadBalancer
+    api:
+      env:
+        RP_ID: gym.imkavin.dev
+        ORIGIN: https://gym.imkavin.dev
+        FIRST_USER_ADMIN: "1"
+        ALLOW_GUEST: "0"
+        INVITE_ONLY: "" # Set to "1" after the first account is registered.

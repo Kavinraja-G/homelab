@@ -1,6 +1,7 @@
 namespaces:
   - name: cert-manager
   - name: littlelink
+  - name: opengym
   - name: reloader
   - name: kubeseal
   - name: external-secrets

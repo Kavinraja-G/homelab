@@ -4,7 +4,7 @@ This directory contains all Kubernetes manifests, Helm charts, and Kustomize ove
 
 ## Structure
 
-- [apps/](./apps/) - Cluster-hosted applications. LittleLink is currently enabled; Glance is disabled here.
+- [apps/](./apps/) - Cluster-hosted applications. OpenGym and LittleLink are enabled; Glance is disabled here.
 - [charts/](./charts/) - Custom Helm charts.
 - [clusters/](./clusters/) - Cluster-specific Flux entry points.
 - [system/](./system/) - Platform services including Cert-Manager, Cilium, External Secrets, Flux notification configuration, Grafana, Kubeseal, OpenEBS, Pangolin Newt, Prometheus, and Reloader.

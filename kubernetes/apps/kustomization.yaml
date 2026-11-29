@@ -1,3 +1,4 @@
 resources:
   - ./littlelink
+  - ./opengym
   # - ./glance
