@@ -5,7 +5,6 @@ Docker Compose workloads for VPS hosts are stored in this directory and deployed
 Current deployments:
 
 - Pangolin Site
-- Glance Agent
 - Pocket ID
 - Uptime Kuma
 

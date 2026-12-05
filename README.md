@@ -24,7 +24,7 @@ This repository is a monorepo for the complete homelab stack:
 | Platform services | Cert-Manager, External Secrets, Kubeseal, OpenEBS, Reloader, Pangolin Newt | Certificates, secrets, storage, and supporting services |
 | Monitoring | [Prometheus](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack), [Grafana Operator](https://github.com/grafana/grafana-operator) | Metrics collection, dashboards, and alerting |
 | Cluster workloads | LittleLink | Kubernetes-hosted application workload |
-| VPS workloads | Glance Agent, Pocket ID, Uptime Kuma | Docker Compose services deployed outside the cluster |
+| VPS workloads | Pocket ID, Uptime Kuma | Docker Compose services deployed outside the cluster |
 | Secrets | [Bitwarden Secrets Manager](https://bitwarden.com/) and [External Secrets](https://external-secrets.io/) | Generates Kubernetes secrets from centrally managed values |
 
 ## Repository Layout
