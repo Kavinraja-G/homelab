@@ -6,8 +6,8 @@ services:
       - TRUST_PROXY=false
       - PUID=1000
       - PGID=1000
-      - ENCRYPTION_KEY=${ENCRYPTION_KEY:?Set ENCRYPTION_KEY in Dockhand}
-      - APP_URL=${APP_URL:?Set APP_URL in Dockhand}
+      - ENCRYPTION_KEY=${PID_ENCRYPTION_KEY:?Set PID_ENCRYPTION_KEY in Dockhand}
+      - APP_URL=${PID_APP_URL:?Set PID_APP_URL in Dockhand}
     ports:
       - 1411:1411
     volumes:
