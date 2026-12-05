@@ -1,0 +1,16 @@
+services:
+  pangolin-site:
+    image: fosrl/pangolin-cli
+    container_name: pangolin-site
+    restart: unless-stopped
+    environment:
+      PANGOLIN_ENDPOINT: https://app.pangolin.net
+      SITE_ID: ${RENGOKU_SITE_ID:?Set RENGOKU_SITE_ID in Dockhand}
+      SITE_SECRET: ${RENGOKU_SITE_SECRET:?Set RENGOKU_SITE_SECRET in Dockhand}
+      DISABLE_CLIENTS: "true"
+    networks:
+      - pangolin
+
+networks:
+  pangolin:
+    name: pangolin

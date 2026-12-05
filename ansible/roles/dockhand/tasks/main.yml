@@ -14,6 +14,53 @@
   register: docker_group
   changed_when: false
 
+- name: Ensure supported architecture for Bitwarden CLI
+  ansible.builtin.assert:
+    that:
+      - ansible_architecture in dockhand_bws_checksums
+    fail_msg: "Bitwarden CLI does not have a configured release checksum for {{ ansible_architecture }}."
+
+- name: Install Bitwarden CLI archive dependency
+  ansible.builtin.apt:
+    name: unzip
+    state: present
+
+- name: Ensure Bitwarden CLI installation directory exists
+  ansible.builtin.file:
+    path: "/opt/dockhand/bws/{{ dockhand_bws_version }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Download Bitwarden CLI release
+  ansible.builtin.get_url:
+    url: "https://github.com/bitwarden/sdk-sm/releases/download/bws-v{{ dockhand_bws_version }}/bws-{{ ansible_architecture }}-unknown-linux-gnu-{{ dockhand_bws_version }}.zip"
+    dest: "/opt/dockhand/bws/{{ dockhand_bws_version }}/bws-{{ ansible_architecture }}.zip"
+    checksum: "sha256:{{ dockhand_bws_checksums[ansible_architecture] }}"
+    mode: "0644"
+
+- name: Extract Bitwarden CLI
+  ansible.builtin.unarchive:
+    src: "/opt/dockhand/bws/{{ dockhand_bws_version }}/bws-{{ ansible_architecture }}.zip"
+    dest: "/opt/dockhand/bws/{{ dockhand_bws_version }}"
+    remote_src: true
+    creates: "/opt/dockhand/bws/{{ dockhand_bws_version }}/bws"
+
+- name: Set Bitwarden CLI permissions
+  ansible.builtin.file:
+    path: "/opt/dockhand/bws/{{ dockhand_bws_version }}/bws"
+    state: file
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Verify Bitwarden CLI version
+  ansible.builtin.command: "/opt/dockhand/bws/{{ dockhand_bws_version }}/bws --version"
+  register: dockhand_bws_version_result
+  changed_when: false
+  failed_when: "dockhand_bws_version not in dockhand_bws_version_result.stdout"
+
 - name: Ensure Dockhand data directory exists
   ansible.builtin.file:
     path: /opt/dockhand/data

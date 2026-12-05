@@ -14,3 +14,4 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /opt/dockhand/data:/opt/dockhand/data
+      - /opt/dockhand/bws/{{ dockhand_bws_version }}/bws:/usr/local/bin/bws:ro

@@ -13,7 +13,7 @@ This repository is a monorepo for the complete homelab stack:
 - Bitwarden Secrets Manager through External Secrets
 - Prometheus and Grafana for observability
 - Docker Compose workloads on VPS hosts
-- Ansible for repeatable VPS setup and application deployment
+- Ansible for VPS host bootstrap, with Dockhand managing application deployment
 
 | Layer | Technology | Purpose |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ This repository is a monorepo for the complete homelab stack:
 | [infrastructure/](infrastructure/) | OpenTofu configuration for Talos, Flux bootstrap, and supporting resources |
 | [talos/](talos/) | Talos machine configuration and patches |
 | [kubernetes/](kubernetes/) | Flux entry points, platform services, and application manifests |
-| [ansible/](ansible/) | VPS host configuration and Docker Compose deployment |
+| [ansible/](ansible/) | VPS host bootstrap and Dockhand setup |
 | [vps/](vps/) | Docker Compose stacks and Bitwarden-backed secret definitions |
 
 ## Management Flow
@@ -45,7 +45,9 @@ flowchart LR
     Flux -->|Kustomize / Helm| Cluster[Kubernetes cluster]
     Tofu[OpenTofu] -->|Talos and bootstrap| Cluster
     BW[Bitwarden Secrets Manager] -->|External Secrets| Cluster
-    Ansible[Ansible] -->|Docker Compose| VPS[VPS hosts]
+    Ansible[Ansible] -->|Host bootstrap| VPS[VPS hosts]
+    Git -->|Compose stacks| Dockhand[Dockhand]
+    Dockhand --> VPS
 ```
 
 Changes to Kubernetes manifests are reconciled by Flux. Cluster resources should therefore be defined under [kubernetes/](kubernetes/) and committed to Git rather than edited directly on the cluster.

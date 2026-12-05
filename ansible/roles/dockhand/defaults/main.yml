@@ -1,0 +1,5 @@
+---
+dockhand_bws_version: "2.1.0"
+dockhand_bws_checksums:
+  x86_64: "ba8233c3a4aee5d43e3c73bbd04d99e9bc5aba13bbbfd06d89b073abe732b860"
+  aarch64: "18253757286e119d450133a87eb463bf8c1ce418ce24c834f4f250d60cba6f9e"
