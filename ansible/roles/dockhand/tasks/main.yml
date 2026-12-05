@@ -1,0 +1,42 @@
+---
+- name: Get Dockhand runtime user ID
+  ansible.builtin.command: "id -u {{ ansible_user }}"
+  register: dockhand_uid
+  changed_when: false
+
+- name: Get Dockhand runtime group ID
+  ansible.builtin.command: "id -g {{ ansible_user }}"
+  register: dockhand_gid
+  changed_when: false
+
+- name: Get Docker group ID
+  ansible.builtin.command: getent group docker
+  register: docker_group
+  changed_when: false
+
+- name: Ensure Dockhand data directory exists
+  ansible.builtin.file:
+    path: /opt/dockhand/data
+    state: directory
+    owner: "{{ dockhand_uid.stdout }}"
+    group: "{{ dockhand_gid.stdout }}"
+    mode: "0750"
+
+- name: Install Dockhand Compose file
+  ansible.builtin.template:
+    src: compose.yaml.j2
+    dest: /opt/dockhand/compose.yaml
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Validate Dockhand Compose file
+  ansible.builtin.command: docker compose config --quiet
+  args:
+    chdir: /opt/dockhand
+  changed_when: false
+
+- name: Start Dockhand
+  ansible.builtin.command: docker compose up -d
+  args:
+    chdir: /opt/dockhand

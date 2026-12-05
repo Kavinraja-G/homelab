@@ -1,0 +1,16 @@
+services:
+  dockhand:
+    image: fnsys/dockhand:latest
+    container_name: dockhand
+    restart: unless-stopped
+    environment:
+      PUID: "{{ dockhand_uid.stdout }}"
+      PGID: "{{ dockhand_gid.stdout }}"
+      DATA_DIR: /opt/dockhand/data
+    group_add:
+      - "{{ docker_group.stdout.split(':')[2] }}"
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /opt/dockhand/data:/opt/dockhand/data
