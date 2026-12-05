@@ -7,8 +7,6 @@ services:
     volumes:
       - ./uptime-kuma-data:/app/data
       - /var/run/docker.sock:/var/run/docker.sock
-    ports:
-      - "3002:3002" # We need to change the port as pangolin & uptimekuma uses same port
     networks:
       - pangolin
 
