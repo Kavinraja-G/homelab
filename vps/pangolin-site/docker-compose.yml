@@ -13,4 +13,4 @@ services:
 
 networks:
   pangolin:
-    name: pangolin
+    external: true
