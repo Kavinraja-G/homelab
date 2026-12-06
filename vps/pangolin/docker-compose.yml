@@ -7,6 +7,52 @@ services:
     restart: unless-stopped
     environment:
       SERVER_SECRET: ${PANGOLIN_SERVER_SECRET:?Set PANGOLIN_SERVER_SECRET in Dockhand}
+      BRANDING_AUTH_PAGE_CUSTOM_CSS: |
+        .auth-layout {
+          min-height: 100vh;
+          background:
+            radial-gradient(ellipse 42rem 30rem at 50% 40%, rgba(243, 97, 23, 0.1), transparent 75%),
+            #0b0d12;
+        }
+
+        .auth-layout > .flex-1 > .w-full.max-w-md > .rounded-lg {
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 18px;
+          background: rgba(18, 20, 24, 0.96);
+          box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45), 0 0 42px rgba(243, 97, 23, 0.07);
+        }
+
+        .auth-layout > .flex-1 > .w-full.max-w-md > .rounded-lg > .border-b {
+          border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .auth-layout #form input {
+          height: 46px;
+          border-color: #343941;
+          border-radius: 10px;
+          background: #101318;
+        }
+
+        .auth-layout #form input:focus-visible {
+          border-color: #f36117;
+          outline: none;
+          box-shadow: 0 0 0 3px rgba(243, 97, 23, 0.18);
+        }
+
+        .auth-layout #form button[type="submit"] {
+          min-height: 46px;
+          border-radius: 10px;
+          background: #f36117;
+          color: #fff;
+        }
+
+        .auth-layout #form button[type="submit"]:hover {
+          background: #df5310;
+        }
+
+        .auth-layout a:hover {
+          color: #ff8a50;
+        }
     volumes:
       - ./config:/app/config
     healthcheck:

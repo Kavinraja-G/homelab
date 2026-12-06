@@ -21,4 +21,8 @@ Start the stack in Dockhand, then read the Pangolin container logs and copy the 
 
 After confirming the dashboard works, create the new site credentials and update the Kubernetes Newt configuration. Repoint `*.imkavin.dev` and any explicit resource records to the VPS, then verify the cluster and app routes. Keep the legacy Cloud Site definition in Git for rollback, but do not run it alongside this stack.
 
+## Authentication page styling
+
+The Pangolin dashboard login uses `BRANDING_AUTH_PAGE_CUSTOM_CSS` in the Compose environment. Organization and resource login pages have separate branding settings in Pangolin under **Authentication Pages**, including their own Custom CSS field.
+
 Back up the runtime state under `config/db/`, `config/key`, and `config/letsencrypt/`. These are intentionally excluded from Git.
