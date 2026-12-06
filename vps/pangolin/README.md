@@ -5,7 +5,7 @@ This Dockhand stack runs the self-hosted Pangolin control plane, Gerbil, and Tra
 ## Before deploying
 
 1. Point `pangolin.imkavin.dev` at the VPS public IP so the dashboard can obtain its certificate. Keep existing resource DNS records and the wildcard pointed at Pangolin Cloud until cutover; changing them early can interrupt existing Cloud routes.
-2. Allow TCP ports `80` and `443`, and UDP port `51820` in both the VPS firewall and provider firewall. UDP `21820` is only needed if you later enable Pangolin client tunnels.
+2. Allow TCP ports `80` and `443`, and UDP ports `51820` and `21820` in both the VPS firewall and provider firewall. Port `51820` is for Newt site tunnels; `21820` is for Pangolin client relays.
 3. In Dockhand, set `PANGOLIN_SERVER_SECRET` to a Bitwarden-backed secret reference. Generate a strong value locally with `openssl rand -hex 32`; do not commit it.
 4. Set `LETSENCRYPT_EMAIL` in Dockhand to the email address for ACME certificate notifications.
 
