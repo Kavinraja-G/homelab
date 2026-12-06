@@ -1,157 +1,101 @@
 # HomeLab
 
-My personal homelab for learning and testing infrastructure, networking, Kubernetes, GitOps, observability, and self-hosted services.
+Infrastructure-as-code for a three-node Talos Kubernetes cluster, its supporting services, and applications hosted on VPS infrastructure.
 
-## Overview
+## Platform overview
 
-This repository is a monorepo for the complete homelab stack:
-
-- Bare-metal Kubernetes on three Talos nodes
-- Declarative cluster provisioning with OpenTofu
-- FluxCD reconciliation for Kubernetes resources
-- Cilium networking and load balancing
-- Bitwarden Secrets Manager through External Secrets
-- Prometheus and Grafana for observability
-- Docker Compose workloads on VPS hosts
-- Ansible for VPS host bootstrap, with Dockhand managing application deployment
-
-| Layer | Technology | Purpose |
+| Layer | Components | Purpose |
 | --- | --- | --- |
-| Provisioning | [OpenTofu](https://opentofu.org/), [Talos Linux](https://docs.siderolabs.com) | Bare-metal cluster provisioning and node configuration |
-| Network | VLANs, OpenWrt, TP-Link Omada switch | Segmentation and routing |
+| Provisioning | [OpenTofu](https://opentofu.org/), [Talos Linux](https://docs.siderolabs.com/talos) | Provision and configure the bare-metal cluster |
+| Network | VLANs, OpenWrt, TP-Link Omada | Route and segment home network traffic |
 | Kubernetes networking | [Cilium](https://cilium.io/) | CNI, load-balancer IPAM, L2 announcements, and Hubble |
-| GitOps | [FluxCD](https://fluxcd.io/) | Reconciles cluster state from this repository |
-| Platform services | Cert-Manager, External Secrets, Kubeseal, OpenEBS, Reloader, Pangolin Newt | Certificates, secrets, storage, and supporting services |
-| Monitoring | [Prometheus](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack), [Grafana Operator](https://github.com/grafana/grafana-operator) | Metrics collection, dashboards, and alerting |
-| Cluster workloads | LittleLink | Kubernetes-hosted application workload |
-| VPS workloads | Pocket ID, Uptime Kuma | Docker Compose services deployed outside the cluster |
-| Secrets | [Bitwarden Secrets Manager](https://bitwarden.com/) and [External Secrets](https://external-secrets.io/) | Generates Kubernetes secrets from centrally managed values |
+| GitOps | [FluxCD](https://fluxcd.io/) | Reconcile Kubernetes resources from this repository |
+| Platform services | Cert-Manager, External Secrets, Kubeseal, OpenEBS, Pangolin Newt, Reloader | Certificates, secrets, storage, and site connectivity |
+| Monitoring | Prometheus and Grafana Operator | Metrics, dashboards, and alerting |
+| Cluster applications | LittleLink and OpenGym | Applications running in Kubernetes |
+| VPS applications | Pangolin, Pocket ID, and Uptime Kuma | Self-hosted services deployed with Docker Compose |
+| Secrets | Bitwarden Secrets Manager, External Secrets, and Sealed Secrets | Store and deliver credentials without committing plaintext secrets |
 
-## Repository Layout
+## Repository layout
 
 | Path | Contents |
 | --- | --- |
-| [infrastructure/](infrastructure/) | OpenTofu configuration for Talos, Flux bootstrap, and supporting resources |
-| [talos/](talos/) | Talos machine configuration and patches |
-| [kubernetes/](kubernetes/) | Flux entry points, platform services, and application manifests |
-| [ansible/](ansible/) | VPS host bootstrap and Dockhand setup |
-| [vps/](vps/) | Docker Compose stacks and Bitwarden-backed secret definitions |
+| [infrastructure/](infrastructure/) | OpenTofu configuration for Talos, Cilium bootstrap, and Flux |
+| [kubernetes/](kubernetes/) | Flux entry points, platform services, charts, and application manifests |
+| [ansible/](ansible/) | VPS host bootstrap for Docker and Dockhand |
+| [vps/](vps/) | Docker Compose stacks and deployment guidance |
 
-## Management Flow
+## Deployment and reconciliation
+
+OpenTofu provisions the Talos cluster and bootstraps Flux. Flux then reconciles the system services and applications from Git. Ansible prepares VPS hosts, while Dockhand deploys the Compose stacks from this repository.
 
 ```mermaid
 flowchart LR
-    Git[Git repository] -->|GitRepository| Flux[FluxCD]
-    Flux -->|Kustomize / Helm| Cluster[Kubernetes cluster]
-    Tofu[OpenTofu] -->|Talos and bootstrap| Cluster
-    BW[Bitwarden Secrets Manager] -->|External Secrets| Cluster
+    Git[Git repository] -->|Kubernetes manifests| Flux[FluxCD]
+    Flux --> Cluster[Kubernetes cluster]
+    Tofu[OpenTofu] -->|Provision and bootstrap| Cluster
+    Bitwarden[Bitwarden Secrets Manager] --> ExternalSecrets[External Secrets]
+    ExternalSecrets --> Cluster
     Ansible[Ansible] -->|Host bootstrap| VPS[VPS hosts]
     Git -->|Compose stacks| Dockhand[Dockhand]
     Dockhand --> VPS
 ```
 
-Changes to Kubernetes manifests are reconciled by Flux. Cluster resources should therefore be defined under [kubernetes/](kubernetes/) and committed to Git rather than edited directly on the cluster.
+Kubernetes changes should be made in [kubernetes/](kubernetes/) and committed to Git. Flux applies them automatically; avoid making persistent changes directly in the cluster.
 
-## Cluster Design
+## Cluster and network
 
-This homelab runs Talos Linux directly on three physical Lenovo ThinkCentre M700 Tiny nodes. The nodes form a highly available Kubernetes control plane and are managed as bare-metal infrastructure with OpenTofu.
+The cluster consists of three Lenovo ThinkCentre M700 Tiny nodes running Talos Linux. All three are control-plane nodes; there are currently no worker nodes.
 
 ```mermaid
 flowchart TB
-    subgraph TALOS["Talos K8s Cluster"]
-        CP1["Talos Control Plane 1"]
-        CP2["Talos Control Plane 2"]
-        CP3["Talos Control Plane 3"]
+    subgraph cluster["Talos Kubernetes cluster"]
+        cp1["Control plane 01"]
+        cp2["Control plane 02"]
+        cp3["Control plane 03"]
     end
-
-	NODE1["ThinkCentre M700 Tiny 1"] --> CP1
-	NODE2["ThinkCentre M700 Tiny 2"] --> CP2
-	NODE3["ThinkCentre M700 Tiny 3"] --> CP3
-
-	CP1["Control Plane 01"]
-	CP2["Control Plane 02"]
-	CP3["Control Plane 03"]
- style NODE1 stroke-width:0px
- style NODE2 stroke-width:0px
- style NODE3 stroke-width:0px
-	style CP1 stroke-width:0px
-	style CP2 stroke-width:0px
-	style CP3 stroke-width:0px
-	style TALOS stroke-width:1px,stroke-dasharray:5 5,stroke:#000000
 ```
 
-### 🖧 Network Architecture
+The home network uses VLANs for separation, with routing and firewall rules managed by OpenWrt.
 
-While this may be considered overkill for a home environment, the design is intentional -- prioritizing hands-on learning and real-world networking practices. The network is built around the following principles:
-- VLAN-based isolation
-- Least-privilege inter-VLAN access
-- Centralized routing and firewalling
-- No direct WAN exposure of internal services
-
-#### Topology Diagram
 ```mermaid
-flowchart
-	n1["Router"]
-	n1["Router (OpenWrt)"] ---|"LAN 4 (Tagged)"| n2@{ shape: "rounded", label: "Managed L2/L3 Switch" }
-	n2 ---|"P2 - vLAN 10"| n4["Main Rig"]
-	n2 ---|"P3 - vLAN 20"| n5["Talos Node 01"]
-	n2 ---|"P4 - vLAN 20"| n6["Talos Node 02"]
-	n2 ---|"P5 - vLAN 20"| n7["Talos Node 03"]
-	subgraph n1["Router (OpenWrt)"]
-		n8["vLANs (10, 20, 30, 40)"]
-	end
-	subgraph n8["vLANs (10, 20, 30, 40)"]
-	end
-	linkStyle 1 stroke:#000000
-	style n4 fill:#7ED957,stroke-width:0px,stroke:#000000
-	style n5 color:#000000,fill:#FFBD59,stroke-width:0px
-	style n6 color:#000000,fill:#FFBD59,stroke-width:0px
-	style n7 color:#000000,fill:#FFBD59,stroke-width:0px
-	n3@{ shape: "circle", label: "Circle" }
-	n3
-	n3
-	n3
-	n3@{ shape: "circle", label: "Internet" } --- n1
-	style n8 fill:#FFFFFF,stroke-width:0.5px,stroke-dasharray:5 5
-	style n1 color:#000000,stroke:#545454,stroke-width:0.5px,stroke-dasharray:5 5
-	style n2 stroke-width:1px,stroke-dasharray:5 5
-	style n3 color:#000000,stroke-width:1px,stroke:#0097B2,stroke-dasharray:5 5
+flowchart LR
+    Internet((Internet)) --> Router["OpenWrt router"]
+    Router -->|"802.1Q trunk"| Switch["Managed switch"]
+    Switch -->|"VLAN 10"| MainRig["Main rig"]
+    Switch -->|"VLAN 20"| Nodes["Talos nodes 01-03"]
 ```
 
-#### VLAN Overview
+| VLAN | Purpose |
+| --- | --- |
+| 10 | User and management devices |
+| 20 | Talos Kubernetes nodes |
+| 30 | Media devices |
+| 40 | Guest devices |
 
-| vLAN | Purpose           | Description                   |
-| ---- | ----------------- | ----------------------------- |
-| 10 | User / Management | Workstations and administration |
-| 20 | Homelab | Talos bare-metal Kubernetes |
-| 30 | Media | Media services and devices |
-| 40 | Guest | Isolated guest access |
+The network design prioritizes segmentation, least-privilege inter-VLAN access, centralized routing, and avoiding direct WAN exposure of internal services.
 
+## Hardware
 
-### ⚙ Hardware Inventory
+### Network
 
-This section documents my current homelab hardware inventory, which may change as the lab evolves.
+| Device | Model | Platform | Role |
+| --- | --- | --- | --- |
+| Router | [D-Link M30](https://amzn.in/d/injpNRq) | OpenWrt | Routing, DHCP, NAT, and firewall |
+| Switch | [TP-Link SG3210](https://amzn.in/d/caTUAhH) | Omada/OEM | VLANs and trunk ports |
 
-#### Network
-| Device | Model                                       |   OS      |    Role                | Notes                   |
-| ------ | ------------------------------------------- | --------- | ---------------------- | ----------------------- |
-| Router | [D-Link M30](https://amzn.in/d/injpNRq)     | OpenWRT   | Edge router & firewall | VLAN routing, DHCP, NAT |
-| Switch | [TP-Link SG3210](https://amzn.in/d/caTUAhH) | Omada/OEM | Network segmentation   | VLANs, trunk ports      |
+### Compute
 
-#### Compute
-| Node          | Platform                         | OS         | CPU           | Memory    | Storage   | Role                      |
-| ------------- | -------------------------------- | ---------- | ------------- | --------- | --------- | ------------------------- |
-| Talos Node 01 | Lenovo ThinkCentre M700 Tiny    | Talos Linux | Intel i5-6500T | 8 GB DDR4 | 256 GB SSD | Kubernetes control plane |
-| Talos Node 02 | Lenovo ThinkCentre M700 Tiny    | Talos Linux | Intel i5-6500T | 8 GB DDR4 | 256 GB SSD | Kubernetes control plane |
-| Talos Node 03 | Lenovo ThinkCentre M700 Tiny    | Talos Linux | Intel i5-6500T | 8 GB DDR4 | 256 GB SSD | Kubernetes control plane |
+| Node | Platform | OS | CPU | Memory | Storage | Role |
+| --- | --- | --- | --- | --- | --- | --- |
+| Talos 01 | Lenovo ThinkCentre M700 Tiny | Talos Linux | Intel i5-6500T | 8 GB DDR4 | 256 GB SSD | Control plane |
+| Talos 02 | Lenovo ThinkCentre M700 Tiny | Talos Linux | Intel i5-6500T | 8 GB DDR4 | 256 GB SSD | Control plane |
+| Talos 03 | Lenovo ThinkCentre M700 Tiny | Talos Linux | Intel i5-6500T | 8 GB DDR4 | 256 GB SSD | Control plane |
 
-The custom-built Main Rig is used for personal computing and administration; it is not part of the Kubernetes cluster.
+The custom-built main rig is used for personal computing and administration; it is not part of the Kubernetes cluster.
 
----
+## References
 
-#### References
-
-Some good references that I used for exploring and selecting the stuffs mentioned above:
 - [Talos Linux documentation](https://docs.siderolabs.com/talos)
-- [Homelab networking 101](https://www.virtualizationhowto.com/2025/10/home-lab-networking-101-vlans-subnets-and-segmentation-for-beginners/)
-- [TP-Link Omada Switches](https://www.tp-link.com/in/support/faq/4094/)
+- [Homelab networking: VLANs, subnets, and segmentation](https://www.virtualizationhowto.com/2025/10/home-lab-networking-101-vlans-subnets-and-segmentation-for-beginners/)
+- [TP-Link Omada switch support](https://www.tp-link.com/in/support/faq/4094/)

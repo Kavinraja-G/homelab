@@ -1,16 +1,17 @@
-# namespace-bootstrap Helm chart
+# Namespace bootstrap chart
 
-This minimal Helm chart creates a Kubernetes Namespace resource. It's intended to be used as a simple, generic chart that Flux can install from this repository to bootstrap namespaces.
+This chart creates one or more Kubernetes namespaces. Each entry requires a `name` and may include `labels` and `annotations`.
 
-### Example values
+The cluster installs the chart through Flux. Namespace definitions are maintained in [kubernetes/system/namespaces.yaml](../../system/namespaces.yaml).
 
-values.yaml (multiple namespaces)
+## Values example
+
 ```yaml
 namespaces:
   - name: monitoring
     labels:
-      environment: prod
-  - name: web-app-a
+      environment: production
+  - name: web-app
     annotations:
-      owner: team-a
+      owner: platform
 ```

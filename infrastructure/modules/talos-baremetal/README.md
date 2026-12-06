@@ -1,8 +1,8 @@
-## Overview
+# Talos bare-metal module
 
-This module provisions a bare-metal Talos Kubernetes cluster for physical nodes. It generates the Talos machine secrets and configuration, applies the config to each control-plane and worker node, bootstraps the cluster, and exports the client and kubeconfig needed to manage the cluster.
+This module provisions a Talos Kubernetes cluster on existing physical nodes. It generates machine secrets and configurations, applies them to the configured nodes, bootstraps the cluster, installs Cilium for cluster networking, and exposes the Talos client configuration and Kubernetes kubeconfig.
 
-It is intended for declarative installation of a Talos-based Kubernetes environment with Cilium bootstrap support and per-node network and disk configuration.
+The module accepts cluster, node, and Cilium settings as inputs. See the generated input and output tables below for the full interface.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

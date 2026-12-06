@@ -1,5 +1,5 @@
-# Apps
+# Applications
 
-Cluster-hosted applications are defined as Kustomize resources under this directory. They are instantiated from [apps.yaml](../clusters/homelab/apps.yaml).
+Kubernetes applications are defined as Kustomize resources in this directory and reconciled by Flux after the system layer is ready.
 
-LittleLink and OpenGym are currently enabled in [kustomization.yaml](./kustomization.yaml).
+The current [kustomization.yaml](kustomization.yaml) enables LittleLink and OpenGym. Each application has its own subdirectory and deployment configuration.

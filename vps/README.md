@@ -1,14 +1,26 @@
-# VPS Deployments
+# VPS deployments
 
-Docker Compose workloads for VPS hosts are stored in this directory and deployed from Git by Dockhand. Ansible bootstraps the VPS with Docker and Dockhand.
+This directory contains Docker Compose stacks deployed from Git by Dockhand. Ansible prepares the VPS host with Docker and Dockhand; it does not deploy the application stacks.
 
-Current deployments:
+## Stacks
 
-- Pangolin self-hosted core
-- Pangolin VPS Site (newt)
-- Pocket ID
-- Uptime Kuma
+| Stack | Compose file | Purpose |
+| --- | --- | --- |
+| Pangolin | [pangolin/docker-compose.yml](pangolin/docker-compose.yml) | Self-hosted control plane, Gerbil, and Traefik |
+| Pangolin Site | [pangolin-site/docker-compose.yml](pangolin-site/docker-compose.yml) | Connect the VPS network to Pangolin |
+| Pocket ID | [pocket-id/docker-compose.yml](pocket-id/docker-compose.yml) | Identity provider |
+| Uptime Kuma | [uptime-kuma/docker-compose.yml](uptime-kuma/docker-compose.yml) | Service monitoring |
 
-Configure stack-specific secrets in Dockhand rather than committing them to this repository. The self-hosted Pangolin stack creates the shared `pangolin` network used by Pocket ID and Uptime Kuma. Stop the old Cloud Site and app stacks before deploying the core, then redeploy the app stacks.
+## Deployment order
 
-Set `PANGOLIN_SERVER_SECRET` in Dockhand to a Bitwarden-backed secret reference and set `LETSENCRYPT_EMAIL` to your ACME contact email. The Pangolin config uses `imkavin.dev` as its resource base domain and `pangolin.imkavin.dev` as its dashboard hostname.
+The Pangolin core stack creates the shared Docker network named `pangolin`; Pocket ID and Uptime Kuma attach to it. Deploy Pangolin first, then deploy the Site connector and application stacks.
+
+If replacing the previous Pangolin Cloud Site deployment, stop the old Site and application stacks before starting the self-hosted core. Both deployments use the `pangolin` network name and cannot own it at the same time.
+
+See [pangolin/README.md](pangolin/README.md) for ports, first-start setup, licensing, backups, and authentication-page styling.
+
+## Secrets and configuration
+
+Set stack secrets and environment variables in Dockhand. Do not commit credentials to Git. The Pangolin core stack requires `PANGOLIN_SERVER_SECRET` and `LETSENCRYPT_EMAIL`; use Bitwarden-backed references for secret values.
+
+The Pangolin configuration uses `imkavin.dev` as the resource domain and `pangolin.imkavin.dev` as the dashboard hostname.

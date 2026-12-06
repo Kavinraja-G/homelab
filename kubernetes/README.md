@@ -1,17 +1,14 @@
-# Kubernetes GitOps Driver
+# Kubernetes
 
-This directory contains all Kubernetes manifests, Helm charts, and Kustomize overlays for deploying and managing the homelab cluster using GitOps.
+This directory contains the Flux configuration, Helm charts, platform services, and applications for the homelab cluster.
 
 ## Structure
 
-- [apps/](./apps/) - Cluster-hosted applications, including OpenGym and LittleLink.
-- [charts/](./charts/) - Custom Helm charts.
-- [clusters/](./clusters/) - Cluster-specific Flux entry points.
-- [system/](./system/) - Platform services including Cert-Manager, Cilium, External Secrets, Flux notification configuration, Grafana, Kubeseal, OpenEBS, Pangolin Newt, Prometheus, and Reloader.
+- [clusters/](clusters/) contains cluster-specific Flux entry points.
+- [system/](system/) contains platform services, including Cilium, Cert-Manager, External Secrets, Pangolin Newt, and monitoring.
+- [apps/](apps/) contains application workloads such as LittleLink and OpenGym.
+- [charts/](charts/) contains custom Helm charts.
 
-## Usage
+## Workflow
 
-- All resources are managed declaratively and synchronized to the cluster via [FluxCD](https://fluxcd.io/).
-- To deploy or update components, edit the relevant manifests and commit changes to Git; Flux will reconcile the cluster state automatically.
-
-See each subdirectory for more details and configuration options.
+OpenTofu bootstraps Flux on the cluster. Flux reconciles the system layer first, then applications. Make persistent changes in Git and allow Flux to apply them; avoid editing managed resources directly in the cluster.

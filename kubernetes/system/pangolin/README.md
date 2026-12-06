@@ -1,16 +1,27 @@
-# Pangolin Newt Agents
-Deploying `newt` agents in homelab
+# Pangolin site connector
 
-## Sealing Secrets
+Flux deploys the Pangolin Newt Helm chart as the `homelab` site. The release uses chart version `1.5.0` and enables client connections with `acceptClients: true`.
+
+## Credentials
+
+The [ExternalSecret](credentials.yaml) creates the `newt-cred` Kubernetes Secret from Bitwarden Secrets Manager. Create these three Bitwarden secrets with the corresponding values:
+
+| Secret name | Value |
+| --- | --- |
+| `homelab-newt-id` | Newt site ID from Pangolin |
+| `homelab-newt-secret` | Newt site secret from Pangolin |
+| `homelab-pangolin-endpoint` | Pangolin server endpoint, such as `https://pangolin.example.com` |
+
+The ExternalSecret refreshes every hour. Do not commit Newt credentials to Git.
+
+## Verification
+
+Flux manages the release and the `newt-cred` Secret. Check their status without displaying secret values:
+
 ```bash
-# Create .env file with secrets
-NEWT_ID=**************
-PANGOLIN_ENDPOINT=https://pangolin.example.com
-NEWT_SECRET=**************
-
-# Create Envs for newt
-❯ kubectl create secret generic newt-cred -n pangolin --from-env-file=newt-cred.env --dry-run=client -o yaml > newt-secret.yaml
-
-# Seal using kubeseal
-❯ kubeseal --format yaml --controller-namespace kubeseal --controller-name kubeseal-sealed-secrets < newt-secret.yaml > ./credentials.yaml
+kubectl get helmrelease newt -n pangolin
+kubectl get externalsecret newt-cred -n pangolin
+kubectl get secret newt-cred -n pangolin
 ```
+
+The chart configuration is in [helmrelease.yaml](helmrelease.yaml); the Bitwarden mappings are in [credentials.yaml](credentials.yaml).

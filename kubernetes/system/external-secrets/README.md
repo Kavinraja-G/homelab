@@ -1,10 +1,13 @@
-# External Secrets Bootstrap
+# External Secrets bootstrap
 
-Create or rotate the Bitwarden Secrets Manager access token without writing the plaintext token to disk or Git.
+Use this procedure to create or rotate the Bitwarden Secrets Manager access token used by the cluster's `ClusterSecretStore`. It reads the token interactively and writes only the SealedSecret manifest to disk.
 
-The Sealed Secrets controller runs in the `kubeseal` namespace with the default name `kubeseal-sealed-secrets`.
+Prerequisites: `kubectl` configured for the cluster and `kubeseal` installed. The Sealed Secrets controller runs in the `kubeseal` namespace as `kubeseal-sealed-secrets`.
+
+From the repository root, enter the token at the prompt and pipe a temporary Kubernetes Secret directly to `kubeseal`:
 
 ```bash
+printf 'BWS access token: '
 read -s BWS_ACCESS_TOKEN
 printf '\n'
 
@@ -22,7 +25,7 @@ kubeseal \
 unset BWS_ACCESS_TOKEN
 ```
 
-Validate the generated manifest before committing:
+Review the generated SealedSecret and validate it before committing:
 
 ```bash
 kubectl apply \
@@ -30,3 +33,5 @@ kubectl apply \
   --validate=true \
   -f kubernetes/system/external-secrets/secret.yaml
 ```
+
+Never save or commit the plaintext access token or an unsealed Secret manifest.

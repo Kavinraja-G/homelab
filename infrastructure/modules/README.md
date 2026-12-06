@@ -1,6 +1,3 @@
-# OpenTofu Modules
+# OpenTofu modules
 
-All generic tofu modules goes in here.
-
-### Modules
-- [Talos bare metal](./talos-baremetal/) - manages Talos configuration and kubeconfig for existing physical nodes.
+Reusable OpenTofu modules are stored here. The [talos-baremetal](talos-baremetal/) module provisions and configures Talos on existing physical nodes.
