@@ -1,4 +1,4 @@
-name: pangolin-selfhost
+name: pangolin
 
 services:
   pangolin:
