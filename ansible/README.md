@@ -27,6 +27,6 @@ Then visit `http://localhost:3000`. Complete Dockhand's first-run authentication
 
 Dockhand's data and Git-managed stack files are stored under `/opt/dockhand/data`. Keep that directory backed up. The deployment uses a matching host/container path so Compose stacks can use relative bind mounts.
 
-Connect Dockhand to this repository and deploy the required stack from `vps/`. To use Bitwarden Secrets Manager, add a Bitwarden provider in Dockhand's Secrets settings using a Machine Account access token. In the stack environment settings, set secret variables to `bws://<secret-UUID>` references; do not put Bitwarden credentials in Git. Deploy `pangolin-site` before stacks that use the external `pangolin` network. Its Compose file creates that shared network.
+Connect Dockhand to this repository and deploy the required stack from `vps/`. To use Bitwarden Secrets Manager, add a Bitwarden provider in Dockhand's Secrets settings using a Machine Account access token. In the stack environment settings, set secret variables to `bws://<secret-UUID>` references; do not put Bitwarden credentials in Git. Deploy the self-hosted Pangolin stack before apps that use its external network.
 
 The Dockhand role pins the Bitwarden CLI version in `roles/dockhand/defaults/main.yml`, verifies the release archive checksum, and mounts the executable read-only at `/usr/local/bin/bws` inside Dockhand.

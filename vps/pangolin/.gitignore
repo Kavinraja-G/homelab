@@ -1,0 +1,4 @@
+config/db/
+config/key
+config/letsencrypt/
+config/traefik/logs/
