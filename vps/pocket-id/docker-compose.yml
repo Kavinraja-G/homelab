@@ -1,6 +1,6 @@
 services:
   pocket-id:
-    image: ghcr.io/pocket-id/pocket-id:v2
+    image: ghcr.io/pocket-id/pocket-id:v3
     restart: unless-stopped
     environment:
       - TRUST_PROXY=false
@@ -12,6 +12,7 @@ services:
       - 1411:1411
     volumes:
       - /opt/homelab-data/pocket-id/data:/app/data
+      - /opt/homelab-data/pocket-id/cache:/app/cache
     healthcheck:
       test: [ "CMD", "/app/pocket-id", "healthcheck" ]
       interval: 1m30s
