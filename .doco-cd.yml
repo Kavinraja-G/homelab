@@ -13,7 +13,6 @@ compose_files:
 external_secrets:
   PANGOLIN_SERVER_SECRET: 33202c07-e052-4d57-9ab3-b5180078c56d
   LETSENCRYPT_EMAIL: 937de1e3-26be-4ac9-a9e8-b5180078e064
-pause: true
 
 ---
 name: pangolin-site
@@ -26,7 +25,6 @@ external_secrets:
   RENGOKU_SITE_SECRET: 9ac9c1af-f078-4257-b93a-b51700be7e52
 depends_on:
   - pangolin
-pause: true
 
 ---
 name: pocket-id
@@ -38,7 +36,6 @@ external_secrets:
   PID_APP_URL: 83b6d777-5524-4827-94a8-b51700c937ee
 depends_on:
   - pangolin
-pause: true
 
 ---
 name: uptime-kuma
@@ -47,4 +44,3 @@ compose_files:
   - docker-compose.yml
 depends_on:
   - pangolin
-pause: true
