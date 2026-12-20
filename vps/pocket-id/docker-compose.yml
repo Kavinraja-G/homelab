@@ -6,12 +6,12 @@ services:
       - TRUST_PROXY=false
       - PUID=1000
       - PGID=1000
-      - ENCRYPTION_KEY=${PID_ENCRYPTION_KEY:?Set PID_ENCRYPTION_KEY in Dockhand}
-      - APP_URL=${PID_APP_URL:?Set PID_APP_URL in Dockhand}
+      - ENCRYPTION_KEY=${PID_ENCRYPTION_KEY:?Set in Doco-CD}
+      - APP_URL=${PID_APP_URL:?Set in Doco-CD}
     ports:
       - 1411:1411
     volumes:
-      - "./data:/app/data"
+      - /opt/homelab-data/pocket-id/data:/app/data
     healthcheck:
       test: [ "CMD", "/app/pocket-id", "healthcheck" ]
       interval: 1m30s

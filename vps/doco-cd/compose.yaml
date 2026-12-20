@@ -1,0 +1,31 @@
+services:
+  doco-cd:
+    image: ghcr.io/kimdre/doco-cd:0.142.0@sha256:ac8bcb185d163290f3f53d6819e0f5393b93a1b3fe269dca1f30e881d4567ba9
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Kolkata
+      SELF_UPDATE_ENABLED: "true"
+      SELF_UPDATE_STRATEGY: auto
+      SECRET_PROVIDER: bitwarden_sm
+      SECRET_PROVIDER_ACCESS_TOKEN_FILE: /run/secrets/bws_access_token
+      POLL_CONFIG: |
+        - url: https://github.com/Kavinraja-G/homelab.git
+          reference: main
+          interval: 3m
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - data:/data
+    secrets:
+      - bws_access_token
+    healthcheck:
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+volumes:
+  data:
+
+secrets:
+  bws_access_token:
+    file: /opt/doco-cd/secrets/bws_access_token

@@ -4,9 +4,9 @@ services:
     container_name: pangolin-site
     restart: unless-stopped
     environment:
-      PANGOLIN_ENDPOINT: ${PANGOLIN_ENDPOINT:?Set PANGOLIN_ENDPOINT in Dockhand}
-      SITE_ID: ${RENGOKU_SITE_ID:?Set RENGOKU_SITE_ID in Dockhand}
-      SITE_SECRET: ${RENGOKU_SITE_SECRET:?Set RENGOKU_SITE_SECRET in Dockhand}
+      PANGOLIN_ENDPOINT: ${PANGOLIN_ENDPOINT:?Set in Doco-CD}
+      SITE_ID: ${RENGOKU_SITE_ID:?Set in Doco-CD}
+      SITE_SECRET: ${RENGOKU_SITE_SECRET:?Set in Doco-CD}
       DISABLE_CLIENTS: "false"
     networks:
       - pangolin

@@ -6,7 +6,7 @@ services:
     container_name: pangolin
     restart: unless-stopped
     environment:
-      SERVER_SECRET: ${PANGOLIN_SERVER_SECRET:?Set PANGOLIN_SERVER_SECRET in Dockhand}
+      SERVER_SECRET: ${PANGOLIN_SERVER_SECRET:?Set in Doco-CD}
       BRANDING_AUTH_PAGE_CUSTOM_CSS: |
         .auth-layout {
           min-height: 100vh;
@@ -54,7 +54,7 @@ services:
           color: #ff8a50;
         }
     volumes:
-      - ./config:/app/config
+      - /opt/homelab-data/pangolin/config:/app/config
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3001/api/v1/"]
       interval: 10s
@@ -73,7 +73,7 @@ services:
       - --generateAndSaveKeyTo=/var/config/key
       - --remoteConfig=http://pangolin:3001/api/v1/
     volumes:
-      - ./config:/var/config
+      - /opt/homelab-data/pangolin/config:/var/config
     cap_add:
       - NET_ADMIN
       - SYS_MODULE
@@ -93,11 +93,11 @@ services:
         condition: service_healthy
     command:
       - --configFile=/etc/traefik/traefik_config.yml
-      - --certificatesresolvers.letsencrypt.acme.email=${LETSENCRYPT_EMAIL:?Set LETSENCRYPT_EMAIL in Dockhand}
+      - --certificatesresolvers.letsencrypt.acme.email=${LETSENCRYPT_EMAIL:?Set in Doco-CD}
     volumes:
-      - ./config/traefik:/etc/traefik:ro
-      - ./config/letsencrypt:/letsencrypt
-      - ./config/traefik/logs:/var/log/traefik
+      - /opt/homelab-data/pangolin/config/traefik:/etc/traefik:ro
+      - /opt/homelab-data/pangolin/config/letsencrypt:/letsencrypt
+      - /opt/homelab-data/pangolin/config/traefik/logs:/var/log/traefik
 
 networks:
   default:

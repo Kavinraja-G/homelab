@@ -1,0 +1,8 @@
+---
+doco_cd_version: "0.142.0"
+doco_cd_image_digest: "sha256:ac8bcb185d163290f3f53d6819e0f5393b93a1b3fe269dca1f30e881d4567ba9"
+doco_cd_image: "ghcr.io/kimdre/doco-cd:{{ doco_cd_version }}@{{ doco_cd_image_digest }}"
+doco_cd_repository_url: "https://github.com/Kavinraja-G/homelab.git"
+doco_cd_access_token_file: /opt/doco-cd/secrets/bws_access_token
+doco_cd_access_token_container_path: /run/secrets/bws_access_token
+doco_cd_data_volume: doco-cd_data

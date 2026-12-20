@@ -1,13 +1,12 @@
 # Self-hosted Pangolin
 
-This Dockhand stack runs Pangolin Enterprise, Gerbil, and Traefik. Pangolin and the application stacks share the Docker network named `pangolin`. The Pangolin Site connector is deployed separately from [vps/pangolin-site](../pangolin-site/).
+This Doco-CD-managed stack runs Pangolin Enterprise, Gerbil, and Traefik. Pangolin and the application stacks share the Docker network named `pangolin`. The Pangolin Site connector is deployed separately from [pangolin-site/](../pangolin-site/).
 
 ## Requirements
 
 - Point `pangolin.imkavin.dev` to the VPS public IP.
 - Allow TCP `80` and `443` and UDP `51820` and `21820` through both the host and provider firewalls. UDP `51820` is used for site tunnels; UDP `21820` is used for client relays.
-- Set `PANGOLIN_SERVER_SECRET` in Dockhand to a secret reference. Generate a strong value with `openssl rand -hex 32`; do not commit it.
-- Set `LETSENCRYPT_EMAIL` in Dockhand to an address monitored for certificate notifications.
+- Set `PANGOLIN_SERVER_SECRET` and `LETSENCRYPT_EMAIL` as Bitwarden Secrets Manager references in the root `.doco-cd.yml`; do not commit their values.
 - Obtain a Pangolin Enterprise license. The Enterprise image does not activate itself; add the key in the server admin panel after startup.
 
 ## Deployment

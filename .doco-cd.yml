@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://doco.cd/latest/schemas/deploy.schema.json
+name: doco-cd
+working_dir: vps/doco-cd
+compose_files:
+  - compose.yaml
+timeout: 120
+
+---
+name: pangolin
+working_dir: vps/pangolin
+compose_files:
+  - docker-compose.yml
+external_secrets:
+  PANGOLIN_SERVER_SECRET: 33202c07-e052-4d57-9ab3-b5180078c56d
+  LETSENCRYPT_EMAIL: 937de1e3-26be-4ac9-a9e8-b5180078e064
+pause: true
+
+---
+name: pangolin-site
+working_dir: vps/pangolin-site
+compose_files:
+  - docker-compose.yml
+external_secrets:
+  PANGOLIN_ENDPOINT: 54b4d780-1603-4c92-a8a9-b518007fea74
+  RENGOKU_SITE_ID: 6320ac89-7f91-4be5-aa14-b51700be5b7a
+  RENGOKU_SITE_SECRET: 9ac9c1af-f078-4257-b93a-b51700be7e52
+depends_on:
+  - pangolin
+pause: true
+
+---
+name: pocket-id
+working_dir: vps/pocket-id
+compose_files:
+  - docker-compose.yml
+external_secrets:
+  PID_ENCRYPTION_KEY: f8ce3451-00ef-4b73-a6a9-b51700c95054
+  PID_APP_URL: 83b6d777-5524-4827-94a8-b51700c937ee
+depends_on:
+  - pangolin
+pause: true
+
+---
+name: uptime-kuma
+working_dir: vps/uptime-kuma
+compose_files:
+  - docker-compose.yml
+depends_on:
+  - pangolin
+pause: true

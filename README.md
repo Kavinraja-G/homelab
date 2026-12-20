@@ -22,12 +22,12 @@ Infrastructure-as-code for a three-node Talos Kubernetes cluster, its supporting
 | --- | --- |
 | [infrastructure/](infrastructure/) | OpenTofu configuration for Talos, Cilium bootstrap, and Flux |
 | [kubernetes/](kubernetes/) | Flux entry points, platform services, charts, and application manifests |
-| [ansible/](ansible/) | VPS host bootstrap for Docker and Dockhand |
+| [ansible/](ansible/) | VPS host bootstrap for Docker and Doco-CD |
 | [vps/](vps/) | Docker Compose stacks and deployment guidance |
 
 ## Deployment and reconciliation
 
-OpenTofu provisions the Talos cluster and bootstraps Flux. Flux then reconciles the system services and applications from Git. Ansible prepares VPS hosts, while Dockhand deploys the Compose stacks from this repository.
+OpenTofu provisions the Talos cluster and bootstraps Flux. Flux then reconciles the system services and applications from Git. Ansible prepares VPS hosts, while Doco-CD polls this repository and reconciles the Docker Compose stacks.
 
 ```mermaid
 flowchart LR
@@ -37,8 +37,8 @@ flowchart LR
     Bitwarden[Bitwarden Secrets Manager] --> ExternalSecrets[External Secrets]
     ExternalSecrets --> Cluster
     Ansible[Ansible] -->|Host bootstrap| VPS[VPS hosts]
-    Git -->|Compose stacks| Dockhand[Dockhand]
-    Dockhand --> VPS
+    Git -->|Compose stacks| DocoCD[Doco-CD]
+    DocoCD --> VPS
 ```
 
 Kubernetes changes should be made in [kubernetes/](kubernetes/) and committed to Git. Flux applies them automatically; avoid making persistent changes directly in the cluster.

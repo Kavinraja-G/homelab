@@ -1,0 +1,13 @@
+---
+- name: Bootstrap self-updating Doco-CD
+  hosts: vps
+  become: true
+
+  vars_prompt:
+    - name: doco_cd_bws_access_token
+      prompt: Bitwarden Secrets Manager machine-account access token
+      private: true
+      confirm: true
+
+  roles:
+    - doco_cd

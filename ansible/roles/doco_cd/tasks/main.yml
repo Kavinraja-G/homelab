@@ -1,0 +1,79 @@
+---
+- name: Ensure Doco-CD secrets directory exists
+  ansible.builtin.file:
+    path: "{{ doco_cd_access_token_file | dirname }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0700"
+
+- name: Store Bitwarden access token outside the repository
+  ansible.builtin.copy:
+    dest: "{{ doco_cd_access_token_file }}"
+    content: "{{ doco_cd_bws_access_token }}"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0600"
+  no_log: true
+
+- name: Check for an existing Doco-CD Compose project
+  ansible.builtin.command:
+    argv:
+      - docker
+      - ps
+      - --all
+      - --quiet
+      - --filter
+      - "label=com.docker.compose.project=doco-cd"
+  register: doco_cd_containers
+  changed_when: false
+
+- name: Bootstrap Doco-CD from the public Git repository
+  ansible.builtin.command:
+    argv:
+      - docker
+      - run
+      - --rm
+      - --volume
+      - /var/run/docker.sock:/var/run/docker.sock
+      - --volume
+      - "{{ doco_cd_data_volume }}:/data"
+      - --volume
+      - "{{ doco_cd_access_token_file }}:{{ doco_cd_access_token_container_path }}:ro"
+      - --env
+      - SELF_UPDATE_ENABLED=true
+      - --env
+      - TZ=Asia/Kolkata
+      - --env
+      - SECRET_PROVIDER=bitwarden_sm
+      - --env
+      - "SECRET_PROVIDER_ACCESS_TOKEN_FILE={{ doco_cd_access_token_container_path }}"
+      - --env
+      - |
+        POLL_CONFIG=- url: {{ doco_cd_repository_url }}
+          reference: main
+          interval: 3m
+          deployments:
+            - name: doco-cd
+              working_dir: vps/doco-cd
+              compose_files:
+                - compose.yaml
+              timeout: 120
+      - "{{ doco_cd_image }}"
+      - apply-self
+      - --bootstrap
+  when: doco_cd_containers.stdout | trim == ""
+
+- name: Wait for Doco-CD to be running
+  ansible.builtin.command:
+    argv:
+      - docker
+      - ps
+      - --quiet
+      - --filter
+      - "label=com.docker.compose.project=doco-cd"
+  register: doco_cd_running_containers
+  changed_when: false
+  retries: 30
+  delay: 2
+  until: doco_cd_running_containers.stdout | trim != ""

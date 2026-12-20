@@ -1,6 +1,6 @@
 # VPS host bootstrap
 
-Ansible prepares VPS hosts with Docker Engine, the Docker Compose plugin, Dockhand, and the Bitwarden Secrets Manager CLI used by Dockhand's Bitwarden provider. Application stacks are deployed from Git by Dockhand, not by Ansible.
+Ansible prepares the VPS with Docker Engine and the Docker Compose plugin. Doco-CD deploys the application Compose stacks from Git and updates its own controller.
 
 The inventory group is `vps`; its current host is `rengoku`. Add any new host to `inventory/hosts.ini` before running the playbook.
 
@@ -19,20 +19,14 @@ ansible vps -m ping
 ansible-playbook --ask-become-pass playbooks/setup.yml
 ```
 
-## Dockhand access
+## Bootstrap Doco-CD
 
-Dockhand listens on the VPS loopback interface. Open an SSH tunnel from the workstation:
+Confirm the Bitwarden secret UUID mappings in the root [.doco-cd.yml](../.doco-cd.yml) and push the changes to `main`. Then, from this directory, run the one-time self-updating bootstrap:
 
 ```bash
-ssh -N -i ~/.ssh/vps_hd -L 3000:127.0.0.1:3000 kavin@rengoku
+ansible-playbook --ask-become-pass playbooks/bootstrap-doco-cd.yml
 ```
 
-Then open `http://localhost:3000` and complete Dockhand's first-run authentication setup.
+Ansible securely prompts twice for a Bitwarden Secrets Manager machine-account access token, then stores it on the VPS at `/opt/doco-cd/secrets/bws_access_token` with mode `0600`. The token is not written to the repository or included in task output. Doco-CD polls the public repository, so no Git access token is required.
 
-## Deploying stacks
-
-Connect Dockhand to this repository and deploy the required stack from [vps/](../vps/). Dockhand stores its data and Git-managed stack files under `/opt/dockhand/data`; back up that directory. The deployment uses matching host and container paths so Compose files can use relative bind mounts.
-
-To use Bitwarden Secrets Manager, configure a Bitwarden provider in Dockhand's Secrets settings with a Machine Account access token. Set stack environment values to `bws://<secret-UUID>` references; do not commit Bitwarden credentials to Git. Deploy the self-hosted Pangolin core before applications that use its external Docker network.
-
-The Dockhand role pins the Bitwarden CLI version in `roles/dockhand/defaults/main.yml`, verifies the release archive checksum, and mounts the executable read-only at `/usr/local/bin/bws` inside Dockhand.
+Doco-CD has no management UI and does not publish an HTTP port. Inspect it on the VPS with `docker ps` and `docker logs <doco-cd-container>`. For the deployed stacks and their persistent data locations, see [the VPS deployment guide](../vps/README.md).

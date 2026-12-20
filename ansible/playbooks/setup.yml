@@ -1,8 +1,7 @@
 ---
-- name: Set up Docker and Dockhand
+- name: Set up Docker
   hosts: vps
   become: true
 
   roles:
     - docker
-    - dockhand
