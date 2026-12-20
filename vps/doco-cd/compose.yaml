@@ -11,7 +11,7 @@ services:
       POLL_CONFIG: |
         - url: https://github.com/Kavinraja-G/homelab.git
           reference: main
-          interval: 3m
+          interval: 5m
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - data:/data
