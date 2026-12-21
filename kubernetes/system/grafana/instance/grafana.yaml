@@ -27,9 +27,6 @@ spec:
       feedback_links_enabled: "false"
       reporting_enabled: "false"
   service:
-    metadata:
-      annotations:
-        io.cilium/lb-ipam-ips: 192.168.20.175
     spec:
       type: LoadBalancer
   deployment:
