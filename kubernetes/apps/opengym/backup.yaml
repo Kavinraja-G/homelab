@@ -1,0 +1,91 @@
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: opengym-backup
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: bitwarden-secrets-manager
+    kind: ClusterSecretStore
+  target:
+    name: opengym-backup
+    creationPolicy: Owner
+  data:
+    - secretKey: RCLONE_CONFIG_R2_ACCESS_KEY_ID
+      remoteRef:
+        key: "03be39a6-b139-40af-abed-b5290135f3be"
+    - secretKey: RCLONE_CONFIG_R2_SECRET_ACCESS_KEY
+      remoteRef:
+        key: "6f207811-e238-43c6-af20-b5290135dace"
+    - secretKey: RCLONE_CONFIG_R2_ENDPOINT
+      remoteRef:
+        key: "ac87322b-13ef-42c9-8e2a-b5290135bbfc"
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: opengym-backup
+spec:
+  schedule: "0 7 * * *"
+  timeZone: "Asia/Kolkata"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 3600
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          containers:
+            - name: backup
+              image: rclone/rclone:1.76.1
+              command: ["/bin/sh", "-ec"]
+              args:
+                - |
+                  file="opengym-$(TZ=IST-5:30 date +%F-%H%M).tar.gz"
+                  tar czf "/tmp/$file" -C / data
+                  rclone copyto "/tmp/$file" "r2:$BUCKET/opengym/$file"
+                  rclone delete "r2:$BUCKET/opengym" --min-age 7d
+              env:
+                - name: BUCKET
+                  value: backups
+                - name: RCLONE_CONFIG_R2_TYPE
+                  value: s3
+                - name: RCLONE_CONFIG_R2_PROVIDER
+                  value: Cloudflare
+                - name: RCLONE_CONFIG_R2_NO_CHECK_BUCKET
+                  value: "true"
+              envFrom:
+                - secretRef:
+                    name: opengym-backup
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 64Mi
+                limits:
+                  memory: 256Mi
+              # Root because openGym writes its files as root, some with mode 0600.
+              # TODO: Revisit later to move to non-root user.
+              securityContext:
+                runAsUser: 0
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: opengym-data
+                readOnly: true
+            - name: tmp
+              emptyDir: {}
