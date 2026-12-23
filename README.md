@@ -20,7 +20,8 @@ Infrastructure-as-code for a three-node Talos Kubernetes cluster, its supporting
 
 | Path | Contents |
 | --- | --- |
-| [infrastructure/](infrastructure/) | OpenTofu configuration for Talos, Cilium bootstrap, and Flux |
+| [infrastructure/cluster/](infrastructure/cluster/) | OpenTofu configuration for Talos, Cilium bootstrap, and Flux |
+| [infrastructure/auth/](infrastructure/auth/) | OpenTofu configuration for Pocket ID OIDC clients |
 | [kubernetes/](kubernetes/) | Flux entry points, platform services, charts, and application manifests |
 | [ansible/](ansible/) | VPS host bootstrap for Docker and Doco-CD |
 | [vps/](vps/) | Docker Compose stacks and deployment guidance |

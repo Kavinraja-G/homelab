@@ -1,5 +1,5 @@
 module "talos" {
-  source = "./modules/talos-baremetal"
+  source = "../modules/talos-baremetal"
 
   cluster = {
     name                = "homelab-k8s"
@@ -13,7 +13,7 @@ module "talos" {
 
   cilium = {
     version = "1.18.4"
-    values  = file("${path.module}/../kubernetes/system/cilium/values.yaml")
+    values  = file("${path.module}/../../kubernetes/system/cilium/values.yaml")
   }
 
   nodes = {

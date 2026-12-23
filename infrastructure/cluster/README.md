@@ -36,7 +36,7 @@ Review the plan before applying it, especially before changing Talos node addres
 | Name | Source | Version |
 | ---- | ------ | ------- |
 | <a name="module_flux_operator_bootstrap"></a> [flux\_operator\_bootstrap](#module\_flux\_operator\_bootstrap) | controlplaneio-fluxcd/flux-operator-bootstrap/kubernetes | 0.8.0 |
-| <a name="module_talos"></a> [talos](#module\_talos) | ./modules/talos-baremetal | n/a |
+| <a name="module_talos"></a> [talos](#module\_talos) | ../modules/talos-baremetal | n/a |
 
 ## Resources
 

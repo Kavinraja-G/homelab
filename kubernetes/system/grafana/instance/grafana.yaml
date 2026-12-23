@@ -13,6 +13,17 @@ spec:
       mode: "console"
     auth:
       disable_login_form: "false"
+    auth.generic_oauth:
+      enabled: "true"
+      name: "Pocket ID"
+      client_id: "grafana"
+      client_secret: "${GF_OIDC_CLIENT_SECRET}"
+      scopes: "openid profile email groups"
+      use_pkce: "true"
+      auth_url: "${PID_APP_URL}/authorize"
+      token_url: "${PID_APP_URL}/api/oidc/token"
+      api_url: "${PID_APP_URL}/api/oidc/userinfo"
+      role_attribute_path: "contains(groups[*], 'homelab-admin') && 'Admin' || 'Viewer'"
     security:
       admin_user: "${GF_SECURITY_ADMIN_USER}"
       admin_password: "${GF_SECURITY_ADMIN_PASSWORD}"
@@ -59,6 +70,16 @@ spec:
                     secretKeyRef:
                       name: grafana-secrets
                       key: GF_SECURITY_ADMIN_PASSWORD
+                - name: GF_OIDC_CLIENT_SECRET
+                  valueFrom:
+                    secretKeyRef:
+                      name: grafana-secrets
+                      key: GF_OIDC_CLIENT_SECRET
+                - name: PID_APP_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: grafana-secrets
+                      key: PID_APP_URL
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
