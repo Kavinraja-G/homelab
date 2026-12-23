@@ -46,10 +46,25 @@ spec:
               command: ["/bin/sh", "-ec"]
               args:
                 - |
+                  log() { echo "$(TZ=IST-5:30 date '+%F %T IST') $*"; }
+                  trap 'code=$?; [ $code -eq 0 ] || log "Backup FAILED with exit code $code"' EXIT
+
                   file="opengym-$(TZ=IST-5:30 date +%F-%H%M).tar.gz"
+                  dest="r2:$BUCKET/opengym"
+
+                  log "Archiving /data ($(du -sh /data | cut -f1))"
                   tar czf "/tmp/$file" -C / data
-                  rclone copyto "/tmp/$file" "r2:$BUCKET/opengym/$file"
-                  rclone delete "r2:$BUCKET/opengym" --min-age 7d
+                  log "Created $file ($(du -h "/tmp/$file" | cut -f1), $(tar tzf "/tmp/$file" | wc -l) entries)"
+
+                  log "Uploading to $dest/$file"
+                  rclone copyto "/tmp/$file" "$dest/$file" --stats-one-line -v
+
+                  log "Deleting archives older than 7 days"
+                  rclone delete "$dest" --min-age 7d -v
+
+                  log "Archives now in $dest:"
+                  rclone lsl "$dest"
+                  log "Backup completed"
               env:
                 - name: BUCKET
                   value: backups
