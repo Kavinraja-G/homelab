@@ -20,6 +20,7 @@ spec:
       client_secret: "${GF_OIDC_CLIENT_SECRET}"
       scopes: "openid profile email groups"
       use_pkce: "true"
+      skip_org_role_sync: "true"
       auth_url: "${PID_APP_URL}/authorize"
       token_url: "${PID_APP_URL}/api/oidc/token"
       api_url: "${PID_APP_URL}/api/oidc/userinfo"
