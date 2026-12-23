@@ -13,6 +13,7 @@ spec:
       mode: "console"
     auth:
       disable_login_form: "false"
+      oauth_allow_insecure_email_lookup: "true"
     auth.generic_oauth:
       enabled: "true"
       name: "Pocket ID"
