@@ -10,3 +10,5 @@ labels:
 resources:
   - source.yaml
   - helmrelease.yaml
+  - backup.yaml
+  # - prometheus-rule.yaml

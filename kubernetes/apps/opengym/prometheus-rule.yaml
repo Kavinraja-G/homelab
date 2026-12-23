@@ -1,0 +1,25 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: opengym-backup
+  labels:
+    release: homelab
+spec:
+  groups:
+    - name: opengym-backup
+      rules:
+        - alert: OpenGymBackupStale
+          # A job that has never succeeded is measured from when the CronJob was created.
+          expr: |
+            time() - (
+              kube_cronjob_status_last_successful_time{namespace="opengym", cronjob="opengym-backup"}
+              or kube_cronjob_created{namespace="opengym", cronjob="opengym-backup"}
+            ) > 30 * 3600
+          for: 15m
+          labels:
+            severity: critical
+            job: opengym-backup
+          annotations:
+            title: openGym backup is stale
+            description: No successful openGym backup to R2 in over 30 hours. Check the jobs in the opengym namespace.
