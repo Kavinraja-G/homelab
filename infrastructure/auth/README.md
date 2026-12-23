@@ -20,3 +20,41 @@ The local state holds the client secrets in plain text. A client secret is only 
 ## Adding an app
 
 Add an entry to `local.clients` in [locals.tf](locals.tf), apply, then reference `<app>-oidc-client-secret` from the app's `ExternalSecret`.
+
+<!-- BEGIN_TF_DOCS -->
+## Requirements
+
+| Name | Version |
+| ---- | ------- |
+| <a name="requirement_bitwarden"></a> [bitwarden](#requirement\_bitwarden) | >= 0.16.0 |
+| <a name="requirement_pocketid"></a> [pocketid](#requirement\_pocketid) | ~> 3.0 |
+
+## Providers
+
+| Name | Version |
+| ---- | ------- |
+| <a name="provider_bitwarden"></a> [bitwarden](#provider\_bitwarden) | 0.24.0 |
+| <a name="provider_pocketid"></a> [pocketid](#provider\_pocketid) | 3.1.0 |
+
+## Modules
+
+No modules.
+
+## Resources
+
+| Name | Type |
+| ---- | ---- |
+| [bitwarden_secret.client_secret](https://registry.terraform.io/providers/maxlaverse/bitwarden/latest/docs/resources/secret) | resource |
+| [pocketid_client.app](https://registry.terraform.io/providers/pocket-id/pocketid/latest/docs/resources/client) | resource |
+| [pocketid_group.homelab_admin](https://registry.terraform.io/providers/pocket-id/pocketid/latest/docs/resources/group) | resource |
+
+## Inputs
+
+| Name | Description | Type | Default | Required |
+| ---- | ----------- | ---- | ------- | :------: |
+| <a name="input_bitwarden_access_token"></a> [bitwarden\_access\_token](#input\_bitwarden\_access\_token) | Bitwarden Secrets Manager Machine account access token | `string` | n/a | yes |
+
+## Outputs
+
+No outputs.
+<!-- END_TF_DOCS -->
