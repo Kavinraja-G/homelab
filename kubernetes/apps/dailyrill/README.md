@@ -8,17 +8,24 @@ Always update the image in [deployment.yaml](deployment.yaml) and [backup.yaml](
 
 ## Secrets
 
-[bw-secrets.yaml](bw-secrets.yaml) takes these two from Bitwarden Secrets Manager:
+[bw-secrets.yaml](bw-secrets.yaml) takes these from Bitwarden Secrets Manager:
 
 | Secret name | Value |
 | --- | --- |
 | `dailyrill-base-url` | The address people use, with `https://` and without a path |
 | `dailyrill-secret-key` | The output of `openssl rand -hex 32` |
+| `dailyrill-oidc-client-secret` | Made by [infrastructure/auth](../../../infrastructure/auth/) |
 
-Reloader restarts DailyRill when one of them changes. Better leave both as they are once people use it:
+It also uses the address of Pocket ID, like Grafana. Reloader restarts DailyRill when one of them changes. Better leave the first two as they are once people use it:
 
 - Passkeys are bound to the address and do not move to another.
 - The key encrypts the secrets of authenticator apps. With another key, their codes stop working; recovery codes and passkeys still work. The backups do not contain the key, so keep it in Bitwarden.
+
+## Login with Pocket ID
+
+The client is defined in [infrastructure/auth](../../../infrastructure/auth/), and only members of `homelab-admin` can use it.
+
+DailyRill never matches accounts by name or email. Log in with the password once and choose **Connect Pocket ID** under Settings > Account. Someone without an account here is refused, because sign-up through Pocket ID is off.
 
 ## Backups
 

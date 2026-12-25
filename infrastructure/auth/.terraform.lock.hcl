@@ -36,6 +36,8 @@ provider "registry.opentofu.org/pocket-id/pocketid" {
     "h1:u/TTGLGq7lkZKMlzKyLVSGi77nzY2DKg5DyGsWfsOvU=",
     "h1:v8ZfjsxKfMJISz8CBmsRNI8pGveWNjcMfNUgsGp9YEA=",
     "h1:vZ8cJ6JsR70dEw7a3nVJ22degLhi+NB2LlrCnKEqqLE=",
+    "zh:4214d4ca4a97936c91c870e3a43bbd36ed9ed90122a3f6719eb7c645b35c34c7",
+    "zh:4cc128aec65a128869d785cfdd54ded0267fbda33ea59a333fc4d1c519d51bfd",
     "zh:50660b37160a8e4ad7da1e2c37640b9b35df2e309711933b811f88505f0218a3",
     "zh:5d8a3d694dc43a56a40947a0390e863907c57d791b747abd344c4bf5c7148dea",
     "zh:5e6acc2dc36cca917d7ffbf8c6a093cc188a73af73ff7a49f1876f91f400a756",
@@ -45,5 +47,6 @@ provider "registry.opentofu.org/pocket-id/pocketid" {
     "zh:b1753c3b29818b47b5568034f9fe098b32673dbf9cb60eb81f1c8839f914ee03",
     "zh:cd35a7e3f252d9fced57fc587a18aa6a5e346021e4391a4404909cfcf0067599",
     "zh:e83c3c42f60c197d90e754b4e6d58de65de9944be4551a6d1a0adc67faf85776",
+    "zh:f809ab383cca0a5f83072981c64208cbd7fa67e986a86ee02dd2c82333221e32",
   ]
 }

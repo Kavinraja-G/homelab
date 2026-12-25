@@ -35,6 +35,10 @@ spec:
             - secretRef:
                 name: dailyrill
           env:
+            - name: DAILYRILL_OIDC_CLIENT_ID
+              value: dailyrill
+            - name: DAILYRILL_OIDC_NAME
+              value: Pocket ID
             - name: DAILYRILL_BACKUP_EVERY
               value: 3d
             - name: DAILYRILL_BACKUP_KEEP
