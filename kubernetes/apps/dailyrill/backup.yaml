@@ -1,0 +1,133 @@
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: dailyrill-backup
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: bitwarden-secrets-manager
+    kind: ClusterSecretStore
+  target:
+    name: dailyrill-backup
+    creationPolicy: Owner
+  data:
+    - secretKey: RCLONE_CONFIG_R2_ACCESS_KEY_ID
+      remoteRef:
+        key: "03be39a6-b139-40af-abed-b5290135f3be"
+    - secretKey: RCLONE_CONFIG_R2_SECRET_ACCESS_KEY
+      remoteRef:
+        key: "6f207811-e238-43c6-af20-b5290135dace"
+    - secretKey: RCLONE_CONFIG_R2_ENDPOINT
+      remoteRef:
+        key: "ac87322b-13ef-42c9-8e2a-b5290135bbfc"
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: dailyrill-backup
+spec:
+  schedule: "15 7 * * *"
+  timeZone: "Asia/Kolkata"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 3600
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            fsGroup: 65532
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            - name: copy
+              image: ghcr.io/kavinraja-g/dailyrill:0.1.0
+              args: ["backup"]
+              env:
+                - name: DAILYRILL_BACKUP_KEEP
+                  value: "3"
+                - name: GOMEMLIMIT
+                  value: 200MiB
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 64Mi
+                limits:
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+          containers:
+            - name: upload
+              image: rclone/rclone:1.76.1
+              command: ["/bin/sh", "-ec"]
+              args:
+                - |
+                  log() { echo "$(TZ=IST-5:30 date '+%F %T IST') $*"; }
+                  trap 'code=$?; [ $code -eq 0 ] || log "Backup FAILED with exit code $code"' EXIT
+
+                  newest="$(ls /data/backups/dailyrill-*.db | tail -n 1)" # the names contain the time
+                  file="dailyrill-$(TZ=IST-5:30 date +%F-%H%M).db.gz"
+                  dest="r2:$BUCKET/dailyrill"
+
+                  log "Packing $newest ($(du -h "$newest" | cut -f1))"
+                  gzip -c "$newest" > "/tmp/$file"
+
+                  log "Uploading to $dest/$file ($(du -h "/tmp/$file" | cut -f1))"
+                  rclone copyto "/tmp/$file" "$dest/$file" --stats-one-line -v
+
+                  log "Deleting archives older than 7 days"
+                  rclone delete "$dest" --min-age 7d -v
+
+                  log "Archives now in $dest:"
+                  rclone lsl "$dest"
+                  log "Backup completed"
+              env:
+                - name: BUCKET
+                  value: backups
+                - name: RCLONE_CONFIG_R2_TYPE
+                  value: s3
+                - name: RCLONE_CONFIG_R2_PROVIDER
+                  value: Cloudflare
+                - name: RCLONE_CONFIG_R2_NO_CHECK_BUCKET
+                  value: "true"
+              envFrom:
+                - secretRef:
+                    name: dailyrill-backup
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 64Mi
+                limits:
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: dailyrill-data
+            - name: tmp
+              emptyDir: {}

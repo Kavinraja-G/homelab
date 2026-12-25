@@ -6,7 +6,7 @@ This directory contains the Flux configuration, Helm charts, platform services, 
 
 - [clusters/](clusters/) contains cluster-specific Flux entry points.
 - [system/](system/) contains platform services, including Cilium, Cert-Manager, External Secrets, Pangolin Newt, and monitoring.
-- [apps/](apps/) contains application workloads such as LittleLink and OpenGym.
+- [apps/](apps/) contains application workloads such as DailyRill, LittleLink and OpenGym.
 - [charts/](charts/) contains custom Helm charts.
 
 ## Workflow

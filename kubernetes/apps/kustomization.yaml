@@ -1,3 +1,4 @@
 resources:
+  - ./dailyrill
   - ./littlelink
   - ./opengym

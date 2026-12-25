@@ -12,7 +12,7 @@ Infrastructure-as-code for a three-node Talos Kubernetes cluster, its supporting
 | GitOps | [FluxCD](https://fluxcd.io/) | Reconcile Kubernetes resources from this repository |
 | Platform services | Cert-Manager, External Secrets, Kubeseal, OpenEBS, Pangolin Newt, Reloader | Certificates, secrets, storage, and site connectivity |
 | Monitoring | Prometheus and Grafana Operator | Metrics, dashboards, and alerting |
-| Cluster applications | LittleLink and OpenGym | Applications running in Kubernetes |
+| Cluster applications | DailyRill, LittleLink and OpenGym | Applications running in Kubernetes |
 | VPS applications | Pangolin, Pocket ID, and Uptime Kuma | Self-hosted services deployed with Docker Compose |
 | Secrets | Bitwarden Secrets Manager, External Secrets, and Sealed Secrets | Store and deliver credentials without committing plaintext secrets |
 

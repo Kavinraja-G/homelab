@@ -1,0 +1,25 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: dailyrill-backup
+  labels:
+    release: homelab
+spec:
+  groups:
+    - name: dailyrill-backup
+      rules:
+        - alert: DailyRillBackupStale
+          # A job that has never succeeded is measured from when the CronJob was created.
+          expr: |
+            time() - (
+              kube_cronjob_status_last_successful_time{namespace="dailyrill", cronjob="dailyrill-backup"}
+              or kube_cronjob_created{namespace="dailyrill", cronjob="dailyrill-backup"}
+            ) > 30 * 3600
+          for: 15m
+          labels:
+            severity: critical
+            job: dailyrill-backup
+          annotations:
+            title: DailyRill backup is stale
+            description: No successful DailyRill backup to R2 in over 30 hours. Check the jobs in the dailyrill namespace.
