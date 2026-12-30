@@ -1,6 +1,6 @@
 services:
   pangolin-site:
-    image: fosrl/pangolin-cli
+    image: fosrl/pangolin-cli:0.24.3@sha256:6d3d7e3ad591c600f2542a48ca4b342efc89ea17aa10fdca8c594c6d80100beb
     container_name: pangolin-site
     restart: unless-stopped
     environment:

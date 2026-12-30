@@ -20,6 +20,12 @@ Doco-CD reads Bitwarden Secrets Manager at deploy time. Its machine-account acce
 
 The public repository needs no Git credential, but anyone who can merge deployment changes can run Compose workloads with Docker-host privileges. Protect writes to the deployment branch accordingly.
 
+## Exposure
+
+Only Pangolin's stack publishes ports. Pocket ID and Uptime Kuma are reachable only through Pangolin, over the shared `pangolin` Docker network, so do not add `ports` to application stacks.
+
+Only Doco-CD mounts the Docker socket, because it needs it to deploy. The socket gives root control of the VPS, so do not mount it in other stacks. In Uptime Kuma, monitor containers over HTTP by service name, for example `http://pocket-id:1411/healthz`.
+
 ## Persistent data
 
 Application data will live under `/opt/homelab-data`, separate from the Doco-CD controller's state. The app directories are `pangolin/`, `pocket-id/`, and `uptime-kuma/`. Compose files use this absolute root so Doco-CD's Git checkout location cannot cause it to create empty replacement data directories.

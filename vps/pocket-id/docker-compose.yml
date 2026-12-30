@@ -1,6 +1,6 @@
 services:
   pocket-id:
-    image: ghcr.io/pocket-id/pocket-id:v3
+    image: ghcr.io/pocket-id/pocket-id:v3.3.0@sha256:61e663242502fd0db1207219b3837ac08e6cfa3b82c5391b22852a5fd758aa75
     restart: unless-stopped
     environment:
       - TRUST_PROXY=false
@@ -8,8 +8,6 @@ services:
       - PGID=1000
       - ENCRYPTION_KEY=${PID_ENCRYPTION_KEY:?Set in Doco-CD}
       - APP_URL=${PID_APP_URL:?Set in Doco-CD}
-    ports:
-      - 1411:1411
     volumes:
       - /opt/homelab-data/pocket-id/data:/app/data
       - /opt/homelab-data/pocket-id/cache:/app/cache

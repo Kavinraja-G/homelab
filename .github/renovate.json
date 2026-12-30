@@ -18,6 +18,13 @@
       ],
       "automerge": true,
       "automergeType": "pr"
+    },
+    {
+      "description": "Pin VPS images to digests",
+      "matchFileNames": [
+        "vps/**"
+      ],
+      "pinDigests": true
     }
   ],
   "flux": {
