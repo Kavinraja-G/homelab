@@ -2,7 +2,7 @@ name: pangolin
 
 services:
   pangolin:
-    image: docker.io/fosrl/pangolin:ee-1.27.2
+    image: docker.io/fosrl/pangolin:ee-1.27.2@sha256:63229afbc12b6977082810d63d602fe524b908a24f80d54c3dfd98f7641d6778
     container_name: pangolin
     restart: unless-stopped
     environment:
@@ -62,7 +62,7 @@ services:
       retries: 15
 
   gerbil:
-    image: docker.io/fosrl/gerbil:1.6.1
+    image: docker.io/fosrl/gerbil:1.6.1@sha256:03f61662b13d711e2c5f54238deaafe898a718d72dcec38cf0041ad4b932d9d2
     container_name: gerbil
     restart: unless-stopped
     depends_on:
