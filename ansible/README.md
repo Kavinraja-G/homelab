@@ -19,6 +19,26 @@ ansible vps -m ping
 ansible-playbook --ask-become-pass playbooks/setup.yml
 ```
 
+## Harden the host
+
+The `hardening` role restricts SSH to keys and the admin user, loads an nftables firewall, and reboots the host at 22:30 UTC (04:00 IST) when an update needs it.
+
+Keep a second SSH session open and have the hosting provider's console ready, then preview and apply:
+
+```bash
+ansible-playbook --ask-become-pass playbooks/harden.yml --check --diff
+ansible-playbook --ask-become-pass playbooks/harden.yml
+```
+
+The firewall filters traffic before Docker redirects it, so any port published by a Compose file stays closed until you add it to [nftables.conf.j2](roles/hardening/templates/nftables.conf.j2) and run the playbook again. The SSH port is read from the host and is not stored in this repository. If a new SSH connection fails after the rules load, the host removes them within two minutes.
+
+To see what was dropped, run these on the VPS:
+
+```bash
+sudo nft list table inet vps
+sudo journalctl -k --grep vps-drop
+```
+
 ## Bootstrap Doco-CD
 
 Confirm the Bitwarden secret UUID mappings in the root [.doco-cd.yml](../.doco-cd.yml) and push the changes to `main`. Then, from this directory, run the one-time self-updating bootstrap:

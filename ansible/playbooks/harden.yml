@@ -1,0 +1,7 @@
+---
+- name: Harden the VPS host
+  hosts: vps
+  become: true
+
+  roles:
+    - hardening

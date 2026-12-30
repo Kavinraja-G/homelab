@@ -1,0 +1,139 @@
+---
+# The main sshd_config includes this directory first, and sshd keeps the first value it reads.
+- name: Restrict SSH to keys and the admin user
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/10-hardening.conf
+    content: |
+      PermitRootLogin no
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      X11Forwarding no
+      AllowUsers {{ ansible_user }}
+    owner: root
+    group: root
+    mode: "0644"
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Reload SSH
+
+- name: Read the effective SSH configuration
+  ansible.builtin.command: /usr/sbin/sshd -T
+  register: hardening_sshd
+  changed_when: false
+  check_mode: false
+
+- name: Check that the SSH restrictions are effective
+  ansible.builtin.assert:
+    that:
+      - hardening_ssh_ports | length > 0
+      - "'permitrootlogin no' in hardening_sshd.stdout_lines"
+      - "'passwordauthentication no' in hardening_sshd.stdout_lines"
+      - "'x11forwarding no' in hardening_sshd.stdout_lines"
+      - "'allowusers ' ~ ansible_user in hardening_sshd.stdout_lines"
+  when: not ansible_check_mode
+
+- name: Apply SSH changes now
+  ansible.builtin.meta: flush_handlers
+
+- name: Reboot automatically when updates need it (22:30 UTC, 04:00 IST)
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/52-auto-reboot
+    content: |
+      Unattended-Upgrade::Automatic-Reboot "true";
+      Unattended-Upgrade::Automatic-Reboot-Time "22:30";
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Install nftables
+  ansible.builtin.apt:
+    name: nftables
+    state: present
+
+- name: Create the nftables service override directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/nftables.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+# The packaged ExecStop flushes every rule on the host, including Docker's.
+- name: Make stopping nftables remove only our table
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/nftables.service.d/override.conf
+    content: |
+      [Service]
+      ExecStop=
+      ExecStop=-/usr/sbin/nft delete table inet vps
+    owner: root
+    group: root
+    mode: "0644"
+  register: hardening_nft_override
+
+- name: Reload systemd units
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+  when: hardening_nft_override is changed
+
+- name: Write the firewall rules
+  ansible.builtin.template:
+    src: nftables.conf.j2
+    dest: /etc/nftables.conf
+    owner: root
+    group: root
+    mode: "0755"
+    validate: /usr/sbin/nft -c -f %s
+  register: hardening_nft_rules
+
+- name: Check whether the firewall is loaded
+  ansible.builtin.command: /usr/sbin/nft list table inet vps
+  register: hardening_nft_table
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Load the firewall, rolling back if SSH stops working
+  when:
+    - not ansible_check_mode
+    - hardening_nft_rules is changed or hardening_nft_table.rc != 0
+  block:
+    - name: Schedule removal of the firewall in 2 minutes
+      ansible.builtin.command: >-
+        systemd-run --collect --on-active=120 --timer-property=AccuracySec=1s
+        --unit=vps-firewall-rollback
+        /usr/sbin/nft delete table inet vps
+      changed_when: true
+
+    - name: Load the firewall rules
+      ansible.builtin.command: /usr/sbin/nft -f /etc/nftables.conf
+      changed_when: true
+
+    - name: Drop the current SSH connection
+      ansible.builtin.meta: reset_connection
+
+    - name: Prove a new SSH connection works
+      ansible.builtin.wait_for_connection:
+        timeout: 60
+
+    - name: Cancel the scheduled removal
+      ansible.builtin.command: systemctl stop vps-firewall-rollback.timer
+      changed_when: true
+  rescue:
+    - name: Wait for the rollback to restore SSH
+      ansible.builtin.wait_for_connection:
+        timeout: 180
+
+    - name: Keep the failed rules from loading at boot
+      ansible.builtin.systemd_service:
+        name: nftables
+        enabled: false
+
+    - name: Stop after the rollback
+      ansible.builtin.fail:
+        msg: The firewall failed to load or blocked SSH. The rules were not kept.
+
+- name: Load the firewall at boot
+  ansible.builtin.systemd_service:
+    name: nftables
+    state: started
+    enabled: true

@@ -24,6 +24,8 @@ The public repository needs no Git credential, but anyone who can merge deployme
 
 Only Pangolin's stack publishes ports. Pocket ID and Uptime Kuma are reachable only through Pangolin, over the shared `pangolin` Docker network, so do not add `ports` to application stacks.
 
+The host firewall allows only TCP `80`, `443`, the SSH port, and UDP `51820`, `21820`, and it also covers ports published by Docker. See [Harden the host](../ansible/README.md#harden-the-host) to change it.
+
 Only Doco-CD mounts the Docker socket, because it needs it to deploy. The socket gives root control of the VPS, so do not mount it in other stacks. In Uptime Kuma, monitor containers over HTTP by service name, for example `http://pocket-id:1411/healthz`.
 
 ## Persistent data

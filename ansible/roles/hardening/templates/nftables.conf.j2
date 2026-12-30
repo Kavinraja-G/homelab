@@ -1,0 +1,24 @@
+#!/usr/sbin/nft -f
+# Managed by Ansible (ansible/roles/hardening). Public ports are allowed here only.
+# Never add "flush ruleset": it would delete Docker's rules.
+
+table inet vps
+delete table inet vps
+table inet vps {
+	chain prerouting {
+		# Runs before Docker's DNAT, so ports published by containers are filtered too.
+		type filter hook prerouting priority mangle; policy accept;
+
+		iifname != "{{ ansible_facts['default_ipv4']['interface'] }}" accept
+		ct state established,related accept
+		meta l4proto { icmp, ipv6-icmp } accept
+
+		# HTTP, HTTPS, and the port sshd listens on
+		tcp dport { 80, 443, {{ hardening_ssh_ports | join(', ') }} } accept
+		# Pangolin site tunnels, client relays
+		udp dport { 51820, 21820 } accept
+
+		limit rate 10/minute log prefix "vps-drop: "
+		counter drop
+	}
+}

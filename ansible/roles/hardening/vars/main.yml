@@ -1,0 +1,2 @@
+---
+hardening_ssh_ports: "{{ hardening_sshd.stdout | regex_findall('^port (\\d+)$', multiline=True) }}"
