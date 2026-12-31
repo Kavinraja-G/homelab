@@ -50,7 +50,7 @@ spec:
               type: RuntimeDefault
           initContainers:
             - name: copy
-              image: ghcr.io/kavinraja-g/dailyrill:0.1.0
+              image: ghcr.io/kavinraja-g/dailyrill:0.2.0
               args: ["backup"]
               env:
                 - name: DAILYRILL_BACKUP_KEEP
